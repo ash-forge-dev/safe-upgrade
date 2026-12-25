@@ -1,0 +1,12 @@
+[Unit]
+Description=Tell you about updates
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/local/bin/safe-upgrade notify
+# Leave the window it opened alone.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

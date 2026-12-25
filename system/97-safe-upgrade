@@ -1,0 +1,4 @@
+#!/bin/sh
+# Shown when you log in over SSH, only if something needs you.
+[ -x /usr/local/bin/safe-upgrade ] && timeout 5 /usr/local/bin/safe-upgrade login 2>/dev/null
+exit 0

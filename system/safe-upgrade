@@ -1,0 +1,5 @@
+#!/usr/bin/python3 -I
+import sys
+sys.path.insert(0, "/usr/local/lib/safe-upgrade")
+from safe_upgrade.cli import entry
+entry(bot=False)

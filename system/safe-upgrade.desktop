@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Comment=See what needs your OK, and decide what updates by itself
+Exec=/usr/local/bin/safe-upgrade
+Terminal=true
+Icon=system-software-update
+Categories=System;
+Keywords=safe-upgrade;update;
