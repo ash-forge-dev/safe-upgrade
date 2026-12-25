@@ -51,6 +51,8 @@ The installer offers to set it up, or press B under Rules any time to turn it on
 
 The bot can change any setting, including Never. Press L on anything it shouldn't touch.
 
+One bot can also look after several computers over SSH. See [REMOTE-BOT.md](REMOTE-BOT.md).
+
 ## Good to know
 
 - It can't tell if an update is bad. It just waits.
