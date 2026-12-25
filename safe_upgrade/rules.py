@@ -6,7 +6,7 @@ import time
 
 from .common import ASK, AUTO, HISTORY, LABEL, NEVER, RULES, Problem, clean, hold, write_json
 
-SETTINGS = {"auto": AUTO, "auto update": AUTO, "ask": ASK, "ask me": ASK, "never": NEVER}
+SETTINGS = {"auto": AUTO, "auto update": AUTO, "ask": ASK, "ask me": ASK, "ignore": NEVER, "never": NEVER}
 OWNER = "you"
 AUTOMATIC = "automatic run"
 
@@ -146,7 +146,7 @@ def parse_setting(text):
     try:
         return SETTINGS[text.lower()]
     except KeyError:
-        raise Problem(f"'{clean(text)}' isn't a setting. Use auto, ask or never.") from None
+        raise Problem(f"'{clean(text)}' isn't a setting. Use auto, ask or ignore.") from None
 
 
 def find(text, status):

@@ -15,7 +15,7 @@ You can also let a bot manage it. If it hears that something got hacked, or that
  System
   Linux kernel         Ask me        7.0.0-48 → 7.0.0-56
   Graphics support     Ask me        newer build
-  NVIDIA driver        Never         580.196.07
+  NVIDIA driver        Ignore        580.196.07
   Everything else      Auto Update   9 small updates
 ```
 
@@ -33,7 +33,7 @@ Run `safe-upgrade`, or open **Updates** from your app menu.
 
 - **Auto Update** goes in by itself once it's old enough.
 - **Ask me** waits until you tick it.
-- **Never** is left alone.
+- **Ignore** is left alone, and it won't ask.
 
 You choose how old, and how often it runs. It all happens in the background, so closing the screen doesn't stop anything.
 
@@ -49,14 +49,14 @@ If you have an AI agent that follows security news or the projects you use, it c
 
 The installer offers to set it up, or press B under Rules any time to turn it on or off. Then tell your bot to run `safe-upgrade-bot guide`.
 
-The bot can change any setting, including Never. Press L on anything it shouldn't touch.
+The bot can change any setting, including Ignore. Press L on anything it shouldn't touch.
 
 One bot can also look after several computers over SSH. See [REMOTE-BOT.md](REMOTE-BOT.md).
 
 ## Good to know
 
 - It can't tell if an update is bad. It just waits.
-- Ubuntu's automatic security updates still run, and don't wait. They leave Never alone, but they can install a kernel without asking.
+- Ubuntu's automatic security updates still run, and don't wait. They leave Ignore alone, but they can install a kernel without asking.
 - For repos outside Ubuntu, it goes by the date the repo gives, which could be wrong.
 - It asks Launchpad and GitHub how old updates are.
 - It doesn't cover pip, npm, Docker images or Flatpak.

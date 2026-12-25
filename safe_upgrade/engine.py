@@ -799,7 +799,7 @@ class Run:
 
 
 def share_never():
-    """Makes Ubuntu's automatic security updates respect 'Never' as well."""
+    """Makes Ubuntu's automatic security updates respect 'Ignore' as well."""
     status, rules = read_json(STATUS, {}), Rules()
     names, projects = set(), status.get("projects", {})
     for i in status.get("items", []):
@@ -808,7 +808,7 @@ def share_never():
     for item_id, rule in rules.items.items():       # rules younger than the last check
         packages = set(projects.get(item_id[4:], {}).get("packages", [])) if item_id.startswith("src:") else set()
         names = names | packages if rules.effective(item_id, AUTO) == NEVER else names - packages
-    text = ("// Written by safe-upgrade: everything set to Never. Changes here are overwritten.\n"
+    text = ("// Written by safe-upgrade: everything set to Ignore. Changes here are overwritten.\n"
             "Unattended-Upgrade::Package-Blacklist {\n"
             + "".join(f'    "^{re.sub(r"[^a-z0-9-]", ".", n)}$";\n' for n in sorted(names)) + "};\n")
     if UNATTENDED.parent.is_dir() and (not UNATTENDED.exists() or UNATTENDED.read_text() != text):
@@ -871,7 +871,7 @@ def install(ids, by=OWNER, why="", now=(), ask=None):
                 if r.rules.off_limits(i, inside):
                     raise Problem(f"{r.name_of(i)} is locked by the owner, so a bot can't install it.")
                 if r.setting("rest" if inside else i) == NEVER:
-                    raise Problem(f"{r.name_of(i)} is set to Never. Change the setting first.")
+                    raise Problem(f"{r.name_of(i)} is set to Ignore. Change the setting first.")
         done = []
         if "removals" in ids:
             done += r.apt_install(["full-upgrade"], r.allowed(), ask)

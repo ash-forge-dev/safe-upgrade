@@ -6,7 +6,7 @@ safe-upgrade updates Ubuntu packages, snaps, and projects from GitHub that the o
 
 - `auto`: installs by itself once the update is old enough (48 hours unless the owner changed it).
 - `ask`: waits until someone installs it.
-- `never`: left alone. Ubuntu's own automatic updates skip it too.
+- `never`: left alone, and nobody gets asked. People see it as "Ignore". Ubuntu's own automatic updates skip it too.
 
 Something hacked is usually noticed within a day or two, which is why updates wait. A version that is replaced by a newer one before its wait is over is skipped. Ubuntu's own security updates are separate, don't wait, and can also install items set to `auto` or `ask`, including the kernel.
 

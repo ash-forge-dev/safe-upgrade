@@ -242,7 +242,7 @@ def guided():
     lock = False
     if never:
         names = ", ".join(clean(r["name"]) for r in never[:4]) + (f" and {len(never) - 4} more" if len(never) > 4 else "")
-        print(f"\nThese are set to Never: {names}.")
+        print(f"\nThese are set to Ignore: {names}.")
         lock = yes("Lock them, so the bot can't change that?", True)
 
     print("\nThis will:")

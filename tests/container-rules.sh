@@ -68,7 +68,7 @@ ok "7  changes at the same time all count" "[ \$(grep -c '\"setting\": \"ask\"' 
 for p in curlish cmakeish osslish wasnt moving; do safe-upgrade set $p auto >/dev/null; done
 
 to $U deb curlish 4; fresh; safe-upgrade run >/tmp/out 2>&1
-ok "updating by hand is logged as you" "[ $(have curlish) = 4 ] && safe-upgrade log | grep -q 'you: installed.*curlish 4'"
+ok "updating by hand is logged as you" "[ $(have curlish) = 4 ] && safe-upgrade log | grep -q 'you: updated.*curlish 4'"
 
 to /other deb moving 9; fresh; auto
 ok "9  another repository can't take over an Ubuntu package" "[ $(have moving) = 1 ] && [ '$(state moving)' = ready ]"
@@ -105,7 +105,7 @@ ok "24 bots can't sign as someone else" "! bot set curlish ask --by 'you ' --why
 
 to $U deb curlish 6; to $U deb zslow 1; fresh
 script -qc "safe-upgrade install curlish" /dev/null >/dev/null 2>&1 & sleep 4; pkill -HUP -f 'safe-upgrade install' ; pkill script; for _ in $(seq 40); do pgrep -f 'safe-upgrade install' >/dev/null || break; sleep .5; done
-ok "25 closing the terminal doesn't cut it short" "[ $(have curlish) = 6 ] && safe-upgrade log | grep -q 'you: installed curlish 6'"
+ok "25 closing the terminal doesn't cut it short" "[ $(have curlish) = 6 ] && safe-upgrade log | grep -q 'you: updated curlish 6'"
 
 cp /etc/safe-upgrade/rules.json /tmp/good; echo '{' >/etc/safe-upgrade/rules.json
 ok "18 damaged rules show at login" "safe-upgrade login | grep -q damaged"
@@ -124,9 +124,9 @@ apt-get install -y -qq office paint lockme >/dev/null 2>&1; safe-upgrade check >
 safe-upgrade set office never >/dev/null; safe-upgrade lock office >/dev/null; safe-upgrade set paint never >/dev/null
 apt-get install -y -qq officew >/dev/null 2>&1; apt-mark auto paint >/dev/null
 to $U deb office 2 "Source: office"; to $U deb officew 2 "Source: office"; MENU=Paint to $U deb paint 2; fresh; auto
-ok "Never follows a project that became an app" "[ $(have office) = 1 ] && [ $(have officew) = 1 ] && safe-upgrade list | grep 'Writer' | grep Never | grep -q 'no bots'"
+ok "Never follows a project that became an app" "[ $(have office) = 1 ] && [ $(have officew) = 1 ] && safe-upgrade list | grep 'Writer' | grep Ignore | grep -q 'no bots'"
 ok "and the lock does too" "! bot set Writer auto --why x"
-ok "Never follows an app that became a small package" "[ $(have paint) = 1 ] && safe-upgrade list | grep 'paint' | grep -q Never"
+ok "Never follows an app that became a small package" "[ $(have paint) = 1 ] && safe-upgrade list | grep 'paint' | grep -q Ignore"
 safe-upgrade set "Everything else" never >/dev/null; safe-upgrade lock lockme >/dev/null; to $U deb lockme 2; fresh; auto
 ok "locking something keeps the setting it had" "[ $(have lockme) = 1 ] && apt-config dump | grep -q '\"^lockme\\$\"'"
 safe-upgrade set "Everything else" auto >/dev/null; safe-upgrade unlock lockme >/dev/null
@@ -179,7 +179,7 @@ ok "and refuses nonsense" "! safe-upgrade project add 'https://evil.example/a/b'
 release v2,9,9 v1,30,30; safe-upgrade check >/tmp/out 2>&1
 ok "a project asks first" "[ '$(state tool)' = ready ] && [ ! -e /tmp/ran ]"
 release v3,0,0 v2,9,9 v1,30,30; safe-upgrade set tool auto >/dev/null; auto
-ok "takes the newest that is old enough, as the right user" "[ \"\$(cat /tmp/ran)\" = 'v2 stranger' ] && safe-upgrade log | grep -q 'installed tool v2'"
+ok "takes the newest that is old enough, as the right user" "[ \"\$(cat /tmp/ran)\" = 'v2 stranger' ] && safe-upgrade log | grep -q 'updated tool v2'"
 release v5,1.5,1.5 v4,2.5,2.5 v2,9,9; auto
 ok "a project version that was quickly replaced is skipped" "[ \"\$(cat /tmp/ran)\" = 'v2 stranger' ]"
 release v3,9,0 v2,9,9; auto

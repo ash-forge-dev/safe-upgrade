@@ -24,7 +24,7 @@ for p in foo bar pinned fails needs; do safe-upgrade set $p auto >/tmp/out || ec
 deb foo 2; deb linux-image-generic-hwe-24.04 7.0.0-56.56 "Source: linux-meta-hwe-7.0"; publish 10; auto
 ok "installs an old enough update" "[ $(have foo) = 2 ]"
 ok "1  an HWE kernel waits" "[ $(have linux-image-generic-hwe-24.04) = 7.0.0-48.48 ] && [ '$(state 'Linux kernel')' = ready ]"
-ok "logs it" "safe-upgrade log | grep -q 'automatic run: installed foo 2'"
+ok "logs it" "safe-upgrade log | grep -q 'automatic run: updated foo 2'"
 ok "says so at login" "/etc/update-motd.d/97-safe-upgrade | grep -q 'Linux kernel.*Run: safe-upgrade'"
 ok "a snap that asks waits" "! grep -q 'refresh blender' /tmp/snaplog && [ '$(state blender)' = ready ]"
 ok "an open app is not called a problem" "[ '$(state viewer)' = open ] && ! safe-upgrade login | grep -q problem"
@@ -96,6 +96,8 @@ ok "'remove' does" "[ -z '$(have victim)' ] && [ $(have foo) = 6 ]"
 
 safe-upgrade set bar never >/dev/null; deb bar 4; publish 10; auto
 ok "never means never" "[ $(have bar) = 2 ]"
+safe-upgrade set bar ask >/dev/null; safe-upgrade set bar ignore >/dev/null
+ok "and it is called Ignore" "safe-upgrade list --json | grep -q '\"never\"' && safe-upgrade list --all | grep -q Ignore"
 ok "15 Ubuntu's own updater knows it too" "apt-config dump | grep -q 'Package-Blacklist:: \"^bar\\$\"'"
 
 bot() { sudo -u helper sudo -n safe-upgrade-bot "$@" >/tmp/out 2>&1; }

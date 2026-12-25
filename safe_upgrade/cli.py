@@ -32,17 +32,17 @@ def parser(bot):
     c = add("list", "show everything and its setting")
     c.add_argument("--json", action="store_true", help="for programs and bots")
     c.add_argument("--all", action="store_true", help="include what is inside Everything else")
-    c = add("log", "show who changed or installed what, and why")
+    c = add("log", "show who changed or updated what, and why")
     c.add_argument("--json", action="store_true")
     c = add("set", "change a setting: safe-upgrade set blender ask")
     c.add_argument("name")
-    c.add_argument("setting", help="auto, ask or never")
+    c.add_argument("setting", help="auto, ask or ignore")
     c.add_argument("--why", default="", help="a note about the reason")
-    c = add("install", "install something now: safe-upgrade install blender")
+    c = add("install", "update something now: safe-upgrade install blender")
     c.add_argument("names", nargs="+", metavar="name")
     c.add_argument("--now", action="store_true", help="don't wait until it is old enough")
     c.add_argument("--why", default="", help="a note about the reason")
-    add("check", "look for updates, install nothing")
+    add("check", "only look for updates")
     add("guide", "explain this program to a bot")
     if bot:
         for name in ("set", "install"):
@@ -68,7 +68,7 @@ def parser(bot):
     c = add("allow-bot", "let an AI agent manage updates; asks what it needs")
     c.add_argument("user", nargs="?", help="the account it runs as, if you already know")
     c.add_argument("--off", action="store_true", help="stop allowing it")
-    add("run", "install everything on Auto Update now").add_argument(
+    add("run", "update everything on Auto Update that's ready").add_argument(
         "--automatic", action="store_true", help=argparse.SUPPRESS)
     sub.choices["install"].add_argument("--now-only", action="append", default=[], help=argparse.SUPPRESS)
     for hidden in ("login", "notify", "apply"):
@@ -212,7 +212,7 @@ def main(argv=None, bot=False):
             what = ", ".join(f"{n} {new}" for n, _, new in e["items"]) if e["action"] == "installed" else \
                 f"{e['name']} to {LABEL.get(e['after'], e['after'])}" if e["action"] == "set" else e["name"]
             from datetime import datetime
-            print(clean(f"{datetime.fromtimestamp(e['when']):%Y-%m-%d %H:%M}  {e['by']}: {e['action']} {what}"
+            print(clean(f"{datetime.fromtimestamp(e['when']):%Y-%m-%d %H:%M}  {e['by']}: {'updated' if e['action'] == 'installed' else e['action']} {what}"
                         + (f" ({e['why']})" if e.get("why") else "")))
         if args.json:
             print(json.dumps(history(), indent=1))
@@ -284,7 +284,7 @@ def main(argv=None, bot=False):
         need_root()
         from .engine import update_all
         count, problems = update_all(AUTOMATIC if args.automatic else OWNER)
-        print("\n" + (f"Installed {plural(count, 'update')}." if count else "Nothing on Auto Update was ready to install."))
+        print("\n" + (f"Done: {plural(count, 'update')}." if count else "Nothing on Auto Update was ready."))
         print("\n".join(f"PROBLEM: {p}" for p in problems))
         return int(bool(problems))
     elif command == "install":
@@ -300,7 +300,7 @@ def main(argv=None, bot=False):
                 return 1
         now = ids if args.now else [] if bot else args.now_only
         count, problems = install(ids, by, clean(args.why), now, None if bot else confirm_removal)
-        print("\n" + (f"Installed {plural(count, 'update')}." if count else "Nothing was installed."))
+        print("\n" + (f"Done: {plural(count, 'update')}." if count else "Nothing was updated."))
         for p in problems:
             print(f"PROBLEM: {p}")
         if Path("/run/reboot-required").exists():

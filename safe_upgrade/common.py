@@ -19,7 +19,7 @@ LOCK = Path("/run/safe-upgrade.lock")
 TIMER = Path("/etc/systemd/system/safe-upgrade.timer")
 
 AUTO, ASK, NEVER = "auto", "ask", "never"
-LABEL = {AUTO: "Auto Update", ASK: "Ask me", NEVER: "Never"}
+LABEL = {AUTO: "Auto Update", ASK: "Ask me", NEVER: "Ignore"}
 DAY = 86400
 ENV = {**os.environ, "LC_ALL": "C", "LANGUAGE": "C"}
 

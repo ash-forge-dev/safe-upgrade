@@ -110,7 +110,7 @@ class Screen:
             who = "You" if e["by"] == "you" else clean(e["by"])
             if e["action"] == "installed":
                 names = ", ".join(clean(f"{n} {new}") for n, _, new in e["items"])
-                what = f"installed {names}"
+                what = f"updated {names}"
             elif e["action"] == "set":
                 what = f"set {clean(e['name'])} to {LABEL.get(e['after'], e['after'])}"
             else:
@@ -197,21 +197,21 @@ class Screen:
             self.put(h - 7, 3, f" {self.note} ", self.colors[2] | curses.A_BOLD)
         self.put(h - 3, 2, self.background, curses.A_DIM)
         unsaved, project = self.unsaved(), isinstance(row, dict) and row["section"] == "Your projects"
-        first = ["1 Auto Update", "2 Ask me", "3 Never"] if self.page < 2 else []
+        first = ["1 Auto Update", "2 Ask me", "3 Ignore"] if self.page < 2 else []
         second = [f"S save {unsaved}"] if unsaved else []
         if self.page == 0:
-            second += ["Space tick", "Enter install"]
+            second += ["Space tick", "Enter update ticked"]
         elif self.page == 1:
             first += ["R recommended", "L lock from bots", "+/- wait", "E how often"]
             second += ["D remove"] * project + ["G add GitHub project", "B bot access"]
-        second += ["Tab next", "C check", "U update now", "Q close"]
+        second += ["Tab next", "C check", "U update all", "Q close"]
         for y, keys in ((h - 2, first), (h - 1, second)):
             gap = "   " if len("   ".join(keys)) < w - 4 else "  "
             text = gap.join(keys)
             if len(text) > w - 4:          # narrow window
                 for long, brief in (("Auto Update", "Auto"), ("Ask me", "Ask"), ("recommended", "reset"),
                                     ("lock from bots", "lock"), ("add GitHub project", "GitHub"), ("bot access", "bot"),
-                                    ("Enter install", "Enter go"), ("update now", "update")):
+                                    ("update ticked", "update")):
                     text = text.replace(long, brief)
             self.put(y, 2, text, self.colors[1])
         self.scr.refresh()
@@ -232,7 +232,7 @@ class Screen:
         else:
             self.edits.pop(row["id"], None)
         self.note = f"{clean(row['name'])}: {LABEL[self.setting(row)]}" if "setting" in values else \
-            f"{clean(row['name'])}: {'bots can\'t change or install it now. It still follows its setting' if self.is_locked(row) else 'bots can change it again'}"
+            f"{clean(row['name'])}: {'bots can\'t change or update it now. It still follows its setting' if self.is_locked(row) else 'bots can change it again'}"
 
     def outside(self, *command, data=None, pause=False):
         """Runs something in the normal terminal, where sudo can ask for a password."""
@@ -269,9 +269,7 @@ class Screen:
         """What the automatic run does, right away."""
         if (self.unsaved()) and not self.save():
             return
-        ready = [clean(r["name"]) for r in self.rows if r["setting"] == AUTO and r["state"] in ("later", "ready", "stuck")]
-        text = ", ".join(ready[:3]) + (f" and {len(ready) - 3} more" if len(ready) > 3 else "")
-        if self.ask(f"Install {text or 'whatever is ready on Auto Update'} now?"):
+        if self.ask("Update everything on Auto Update that's ready?"):
             self.outside("run", pause=True)
 
     def install(self):
@@ -289,7 +287,7 @@ class Screen:
         ids, now = [r["id"] for r in picked], []
         for r in picked:
             if r["ready_in"] > 0:
-                if not self.ask(f"{clean(r['name'])} is newer than your waiting time. Install anyway?"):
+                if not self.ask(f"{clean(r['name'])} is newer than your waiting time. Update anyway?"):
                     return
                 now += ["--now-only", r["id"]]
         self.ticked = set()
